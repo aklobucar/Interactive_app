@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Generative Art Canvas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-track {
+            background: #374151;
+            height: 8px;
+            border-radius: 4px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            background: #3B82F6;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-track {
+            background: #374151;
+            height: 8px;
+            border-radius: 4px;
+            border: none;
+        }
+        input[type="range"]::-moz-range-thumb {
+            background: #3B82F6;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen">
+    <div class="w-full max-w-6xl mx-auto p-6 bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 rounded-xl">
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-white mb-2 flex items-center gap-2">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v6a2 2 0 002 2h4a2 2 0 002-2V5zM21 15a2 2 0 00-2-2h-4a2 2 0 00-2 2v2a2 2 0 002 2h4a2 2 0 002-2v-2z"></path>
+                </svg>
+                Generative Art Canvas
+            </h1>
+            <p class="text-gray-300">Create unique patterns with real-time controls</p>
+        </div>
+
+        <div class="grid lg:grid-cols-4 gap-6">
+            <!-- Controls Panel -->
+            <div class="lg:col-span-1 space-y-4">
+                <div class="bg-black/20 backdrop-blur-sm rounded-lg p-4 space-y-4">
+                    <h3 class="text-lg font-semibold text-white border-b border-gray-600 pb-2">Controls</h3>
+                    
+                    <!-- Drawing Mode Toggle -->
+                    <div>
+                        <label class="flex items-center space-x-2 text-gray-300">
+                            <input type="checkbox" id="drawingMode" class="rounded bg-gray-800 border-gray-600 text-blue-600">
+                            <span>Drawing Mode</span>
+                        </label>
+                    </div>
+
+                    <!-- Pattern Selection -->
+                    <div id="patternSection">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Pattern</label>
+                        <select id="pattern" class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-white focus:ring-2 focus:ring-blue-500">
+                            <option value="spirals">Spirals</option>
+                            <option value="waves">Waves</option>
+                            <option value="particles">Particles</option>
+                            <option value="fractals">Fractals</option>
+                            <option value="flow">Flow Field</option>
+                        </select>
+                    </div>
+
+                    <!-- Drawing Controls -->
+                    <div id="drawingControls" style="display: none;">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Brush Size: <span id="brushSizeValue">10</span></label>
+                                <input type="range" id="brushSize" min="1" max="30" value="10" class="w-full h-2 bg-gray-700 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Trail Length: <span id="trailLengthValue">50</span></label>
+                                <input type="range" id="trailLength" min="10" max="200" value="50" class="w-full h-2 bg-gray-700 rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color Mode -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Color Mode</label>
+                        <select id="colorMode" class="w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-white focus:ring-2 focus:ring-blue-500">
+                            <option value="rainbow">Rainbow</option>
+                            <option value="sunset">Sunset</option>
+                            <option value="ocean">Ocean</option>
+                            <option value="monochrome">Monochrome</option>
+                            <option value="neon">Neon</option>
+                        </select>
+                    </div>
+
+                    <!-- Sliders -->
+                    <div id="complexityControl">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Complexity: <span id="complexityValue">50</span></label>
+                        <input type="range" id="complexity" min="10" max="100" value="50" class="w-full h-2 bg-gray-700 rounded-lg">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2"><span id="sizeLabel">Element Size</span>: <span id="sizeValue">8</span></label>
+                        <input type="range" id="size" min="1" max="20" value="8" class="w-full h-2 bg-gray-700 rounded-lg">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Opacity: <span id="opacityValue">80</span></label>
+                        <input type="range" id="opacity" min="10" max="100" value="80" class="w-full h-2 bg-gray-700 rounded-lg">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Symmetry: <span id="symmetryValue">6</span></label>
+                        <input type="range" id="symmetry" min="1" max="12" value="6" class="w-full h-2 bg-gray-700 rounded-lg">
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap gap-2 pt-4 border-t border-gray-600">
+                        <button id="animateBtn" class="flex-1 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors flex items-center justify-center gap-2">
+                            <svg id="playIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1M9 16h1m4 0h1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"></path>
+                            </svg>
+                            <span id="animateText">Animate</span>
+                        </button>
+                        <button id="resetBtn" class="px-3 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-md transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            </svg>
+                        </button>
+                        <button id="downloadBtn" class="px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Canvas -->
+            <div class="lg:col-span-3">
+                <div class="bg-black/20 backdrop-blur-sm rounded-lg p-4">
+                    <canvas id="artCanvas" class="w-full h-auto border border-gray-600 rounded-lg bg-gray-900 cursor-default" width="800" height="600"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State variables
+        let isAnimating = false;
+        let isDrawing = false;
+        let mousePos = { x: 0, y: 0 };
+        let drawingTrail = [];
+        let animationId = null;
+        
+        const controls = {
+            pattern: 'spirals',
+            complexity: 50,
+            colorMode: 'rainbow',
+            size: 8,
+            opacity: 80,
+            symmetry: 6,
+            drawingMode: false,
+            brushSize: 10,
+            trailLength: 50
+        };
+
+        // Get canvas and context
+        const canvas = document.getElementById('artCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Color functions
+        function getColor(t, mode, alpha = 1) {
+            const a = alpha * (controls.opacity / 100);
+            switch (mode) {
+                case 'rainbow':
+                    return `hsla(${(t * 360) % 360}, 70%, 60%, ${a})`;
+                case 'sunset':
+                    const hue = 20 + (t * 40);
+                    return `hsla(${hue}, 80%, 65%, ${a})`;
+                case 'ocean':
+                    const oceanHue = 180 + (t * 60);
+                    return `hsla(${oceanHue}, 70%, 55%, ${a})`;
+                case 'monochrome':
+                    const lightness = 20 + (t * 60);
+                    return `hsla(0, 0%, ${lightness}%, ${a})`;
+                case 'neon':
+                    const neonColors = [300, 180, 60, 120, 0];
+                    const neonHue = neonColors[Math.floor(t * neonColors.length)];
+                    return `hsla(${neonHue}, 100%, 50%, ${a})`;
+                default:
+                    return `hsla(${(t * 360) % 360}, 70%, 60%, ${a})`;
+            }
+        }
+
+        // Drawing functions
+        function drawMousePattern(ctx, time) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // Draw the current drawing trail
+            if (drawingTrail.length > 1) {
+                for (let i = 1; i < drawingTrail.length; i++) {
+                    const prev = drawingTrail[i - 1];
+                    const curr = drawingTrail[i];
+                    const age = (drawingTrail.length - i) / drawingTrail.length;
+                    
+                    // Draw with symmetry
+                    for (let sym = 0; sym < controls.symmetry; sym++) {
+                        const symAngle = (sym / controls.symmetry) * Math.PI * 2;
+                        
+                        // Transform points for symmetry
+                        const prevRotX = centerX + (prev.x - centerX) * Math.cos(symAngle) - (prev.y - centerY) * Math.sin(symAngle);
+                        const prevRotY = centerY + (prev.x - centerX) * Math.sin(symAngle) + (prev.y - centerY) * Math.cos(symAngle);
+                        const currRotX = centerX + (curr.x - centerX) * Math.cos(symAngle) - (curr.y - centerY) * Math.sin(symAngle);
+                        const currRotY = centerY + (curr.x - centerX) * Math.sin(symAngle) + (curr.y - centerY) * Math.cos(symAngle);
+                        
+                        // Draw line
+                        ctx.beginPath();
+                        ctx.moveTo(prevRotX, prevRotY);
+                        ctx.lineTo(currRotX, currRotY);
+                        ctx.strokeStyle = getColor(age + sym * 0.1 + time * 0.0001, controls.colorMode, age * 0.8);
+                        ctx.lineWidth = controls.brushSize * age;
+                        ctx.stroke();
+                        
+                        // Draw particles at mouse position
+                        if (i === drawingTrail.length - 1) {
+                            ctx.beginPath();
+                            ctx.arc(currRotX, currRotY, controls.brushSize / 2, 0, Math.PI * 2);
+                            ctx.fillStyle = getColor(sym * 0.2 + time * 0.0002, controls.colorMode, 0.6);
+                            ctx.fill();
+                        }
+                    }
+                }
+            }
+
+            // Add some generative elements around the mouse when drawing
+            if (isDrawing && mousePos.x > 0 && mousePos.y > 0) {
+                const numParticles = 5;
+                for (let i = 0; i < numParticles; i++) {
+                    const angle = (i / numParticles) * Math.PI * 2 + time * 0.01;
+                    const radius = 20 + Math.sin(time * 0.005 + i) * 10;
+                    const x = mousePos.x + Math.cos(angle) * radius;
+                    const y = mousePos.y + Math.sin(angle) * radius;
+                    
+                    for (let sym = 0; sym < controls.symmetry; sym++) {
+                        const symAngle = (sym / controls.symmetry) * Math.PI * 2;
+                        const rotX = centerX + (x - centerX) * Math.cos(symAngle) - (y - centerY) * Math.sin(symAngle);
+                        const rotY = centerY + (x - centerX) * Math.sin(symAngle) + (y - centerY) * Math.cos(symAngle);
+                        
+                        ctx.beginPath();
+                        ctx.arc(rotX, rotY, 2, 0, Math.PI * 2);
+                        ctx.fillStyle = getColor(i * 0.2 + sym * 0.1, controls.colorMode, 0.4);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        function drawPattern(ctx, time = 0) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            // Clear with subtle trail effect (or don't clear if drawing mode)
+            if (!controls.drawingMode) {
+                ctx.fillStyle = 'rgba(10, 10, 20, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (controls.drawingMode) {
+                // Draw mouse-based patterns
+                drawMousePattern(ctx, time);
+            } else {
+                // Original generative patterns
+                const steps = Math.floor(controls.complexity * 10);
+                const maxRadius = Math.min(canvas.width, canvas.height) * 0.4;
+
+                for (let i = 0; i < steps; i++) {
+                    const t = i / steps;
+                    const angle = t * Math.PI * 2 * controls.symmetry + time * 0.001;
+                    
+                    let x, y;
+                    
+                    switch (controls.pattern) {
+                        case 'spirals':
+                            const spiralRadius = t * maxRadius;
+                            x = centerX + Math.cos(angle * 3) * spiralRadius;
+                            y = centerY + Math.sin(angle * 3) * spiralRadius;
+                            break;
+                            
+                        case 'waves':
+                            const waveX = (t - 0.5) * canvas.width;
+                            const frequency = 0.01 * controls.complexity;
+                            x = centerX + waveX;
+                            y = centerY + Math.sin(waveX * frequency + time * 0.005) * maxRadius * 0.5;
+                            break;
+                            
+                        case 'particles':
+                            const particleAngle = t * Math.PI * 2 * controls.symmetry;
+                            const particleRadius = Math.sin(time * 0.003 + t * 10) * maxRadius;
+                            x = centerX + Math.cos(particleAngle) * particleRadius;
+                            y = centerY + Math.sin(particleAngle) * particleRadius;
+                            break;
+                            
+                        case 'fractals':
+                            const fractalScale = 1 + Math.sin(time * 0.002) * 0.3;
+                            const fractalAngle = angle + Math.sin(t * 20) * 0.5;
+                            const fractalRadius = t * maxRadius * fractalScale;
+                            x = centerX + Math.cos(fractalAngle) * fractalRadius;
+                            y = centerY + Math.sin(fractalAngle) * fractalRadius;
+                            break;
+                            
+                        case 'flow':
+                            const noiseX = Math.sin(t * 10 + time * 0.001) * maxRadius;
+                            const noiseY = Math.cos(t * 15 + time * 0.0015) * maxRadius;
+                            x = centerX + noiseX;
+                            y = centerY + noiseY;
+                            break;
+                            
+                        default:
+                            x = centerX;
+                            y = centerY;
+                    }
+
+                    // Draw with symmetry
+                    for (let sym = 0; sym < controls.symmetry; sym++) {
+                        const symAngle = (sym / controls.symmetry) * Math.PI * 2;
+                        const rotX = centerX + (x - centerX) * Math.cos(symAngle) - (y - centerY) * Math.sin(symAngle);
+                        const rotY = centerY + (x - centerX) * Math.sin(symAngle) + (y - centerY) * Math.cos(symAngle);
+                        
+                        ctx.beginPath();
+                        ctx.arc(rotX, rotY, controls.size / 2, 0, Math.PI * 2);
+                        ctx.fillStyle = getColor(t + sym * 0.1, controls.colorMode);
+                        ctx.fill();
+                        
+                        // Add connecting lines for some patterns
+                        if (i > 0 && (controls.pattern === 'spirals' || controls.pattern === 'flow')) {
+                            ctx.strokeStyle = getColor(t + sym * 0.1, controls.colorMode, 0.3);
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            const time = Date.now();
+            
+            if (!isAnimating) {
+                // Static render
+                ctx.fillStyle = 'rgb(10, 10, 20)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                drawPattern(ctx, 0);
+            } else {
+                // Animated render
+                drawPattern(ctx, time);
+                animationId = requestAnimationFrame(animate);
+            }
+        }
+
+        // Mouse event handlers
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (controls.drawingMode) {
+                isDrawing = true;
+                const pos = getMousePos(e);
+                mousePos = pos;
+                drawingTrail = [pos];
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const pos = getMousePos(e);
+            mousePos = pos;
+            
+            if (controls.drawingMode && isDrawing) {
+                drawingTrail.push(pos);
+                // Limit trail length for performance
+                if (drawingTrail.length > controls.trailLength) {
+                    drawingTrail = drawingTrail.slice(-controls.trailLength);
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDrawing = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            isDrawing = false;
+        });
+
+        // UI event handlers
+        document.getElementById('drawingMode').addEventListener('change', (e) => {
+            controls.drawingMode = e.target.checked;
+            const patternSection = document.getElementById('patternSection');
+            const drawingControls = document.getElementById('drawingControls');
+            const complexityControl = document.getElementById('complexityControl');
+            const sizeLabel = document.getElementById('sizeLabel');
+            
+            if (controls.drawingMode) {
+                patternSection.style.display = 'none';
+                drawingControls.style.display = 'block';
+                complexityControl.style.display = 'none';
+                sizeLabel.textContent = 'Particle Size';
+                canvas.style.cursor = 'crosshair';
+            } else {
+                patternSection.style.display = 'block';
+                drawingControls.style.display = 'none';
+                complexityControl.style.display = 'block';
+                sizeLabel.textContent = 'Element Size';
+                canvas.style.cursor = 'default';
+            }
+            animate();
+        });
+
+        document.getElementById('pattern').addEventListener('change', (e) => {
+            controls.pattern = e.target.value;
+            animate();
+        });
+
+        document.getElementById('colorMode').addEventListener('change', (e) => {
+            controls.colorMode = e.target.value;
+            animate();
+        });
+
+        // Slider event handlers
+        const sliders = ['complexity', 'size', 'opacity', 'symmetry', 'brushSize', 'trailLength'];
+        sliders.forEach(slider => {
+            const element = document.getElementById(slider);
+            const valueElement = document.getElementById(slider + 'Value');
+            
+            if (element && valueElement) {
+                element.addEventListener('input', (e) => {
+                    const value = parseInt(e.target.value);
+                    controls[slider] = value;
+                    valueElement.textContent = value;
+                    animate();
+                });
+            }
+        });
+
+        // Button event handlers
+        document.getElementById('animateBtn').addEventListener('click', () => {
+            isAnimating = !isAnimating;
+            const playIcon = document.getElementById('playIcon');
+            const animateText = document.getElementById('animateText');
+            
+            if (isAnimating) {
+                animateText.textContent = 'Pause';
+                playIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6"></path>';
+                animate();
+            } else {
+                animateText.textContent = 'Animate';
+                playIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1M9 16h1m4 0h1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"></path>';
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            ctx.fillStyle = 'rgb(10, 10, 20)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            drawingTrail = [];
+            animate();
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'generative-art.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+
+        // Initialize
+        animate();
+    </script>
+</body>
+</html>
